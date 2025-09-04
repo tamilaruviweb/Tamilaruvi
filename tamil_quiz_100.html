@@ -1,0 +1,286 @@
+
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>9th Tamil — 100 MCQ Quiz</title>
+<meta name="robots" content="noindex">
+<style>
+  :root{--bg:#f7fbff;--card:#ffffff;--accent:#2d9cdb;--success:#27ae60;--danger:#e74c3c;--muted:#6b7280}
+  body{font-family: "Noto Sans Tamil", Arial, sans-serif; background:var(--bg); margin:0; padding:20px;color:#0b1826}
+  .container{max-width:980px;margin:0 auto;background:var(--card);padding:20px;border-radius:12px;box-shadow:0 8px 30px rgba(13,38,59,0.08)}
+  header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  h1{margin:0;font-size:20px}
+  .timer{font-weight:700;color:var(--danger)}
+  .card{background:#fbfbff;padding:16px;border-radius:10px;margin-top:14px;border:1px solid #eef6ff}
+  .question{font-size:18px;font-weight:700;margin-bottom:10px}
+  .options label{display:block;padding:10px;border-radius:8px;margin:6px 0;cursor:pointer;background:#fff;border:1px solid #e6e6e6}
+  .options input{margin-right:8px}
+  .nav{display:flex;justify-content:space-between;align-items:center;margin-top:12px;gap:8px;flex-wrap:wrap}
+  button.btn{padding:10px 14px;border-radius:8px;border:0;cursor:pointer;font-weight:700}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-secondary{background:#94a3b8;color:#fff}
+  .btn-success{background:var(--success);color:#fff}
+  .progress{margin-top:8px;font-size:13px;color:var(--muted)}
+  #result{display:none;padding:14px;border-radius:10px;background:#f1fbf6;margin-top:12px;border:1px solid #e6ffef}
+  .correct{background:#e6ffea;border-color:#36b37e}
+  .wrong{background:#ffecec;border-color:#e02b2b}
+  .small{font-size:13px;color:var(--muted)}
+  @media (max-width:600px){.nav{flex-direction:column;align-items:stretch}}
+</style>
+</head>
+<body>
+<div class="container" id="app">
+  <header>
+    <h1>9ஆம் வகுப்பு தமிழ் — 100 MCQ Quiz</h1>
+    <div class="small">Time left: <span id="timer">60:00</span></div>
+  </header>
+
+  <div id="quiz" class="card" aria-live="polite"></div>
+
+  <div class="nav">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-secondary" id="firstBtn">⏮ First</button>
+      <button class="btn btn-secondary" id="prevBtn">◀ Prev</button>
+      <button class="btn btn-secondary" id="nextBtn">Next ▶</button>
+      <button class="btn btn-secondary" id="lastBtn">Last ⏭</button>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-primary" id="submitBtn">Submit & Score ✅</button>
+    </div>
+  </div>
+
+  <div class="progress small" id="progress"></div>
+
+  <div id="result"></div>
+</div>
+
+<script>
+// Quiz data: 100 Tamil-style MCQs
+const quizData = [
+{q:"1. 'திருக்குறள்' யார் எழுதியவர்?", options:["மாணிக்கவாசகர்","திலகம்","திருவள்ளுவர்","கம்பர்"], answer:2},
+{q:"2. திருக்குறளில் மொத்த குறள்கள் எத்தனை?", options:["1200","1330","1080","1000"], answer:1},
+{q:"3. 'அகர முதல எழுத்தெல்லாம்' வரி எந்த நூலின் தொடக்கம்?", options:["திருவள்ளுவர்","சிலப்பதிகாரம்","திருக்குறள்","பெரியபுராணம்"], answer:2},
+{q:"4. 'சிலப்பதிகாரம்' யார் எழுதியவர்?", options:["சேக்கிழார்","இளங்கோவடிகள்","மாணிக்கவாசகர்","கம்பர்"], answer:1},
+{q:"5. பாரதியார் எந்தப் பெயரில் பிரசித்திபெற்றார்?", options:["பாரதி","பெரியவி","திருவள்ளுவர்","கம்பர்"], answer:0},
+{q:"6. 'திருவாசகம்' யார் எழுதியவர்?", options:["மாணிக்கவாசகர்","திருவள்ளுவர்","திருமூலர்","அப்பர்"], answer:0},
+{q:"7. 'கம்பராமாயணம்' யார் எழுதியவர்?", options:["மணிமேகலை எழுதியவர்","கம்பர்","பாரதி","திருவள்ளுவர்"], answer:1},
+{q:"8. 'அகநானூறு' என்பது எந்த வகை பாடல்கள் கொண்டுள்ளது?", options:["காதல் பாடல்கள்","புறப்பாட்டு","வரலாறு பாடல்கள்","நாடக பாடல்கள்"], answer:0},
+{q:"9. 'புறநானூறு' இல் எந்த வகை பாடல்கள் உள்ளன?", options:["புறப்பாட்டு","காதல் பாடல்கள்","நாடக பாடல்கள்","வரலாறு பாடல்கள்"], answer:0},
+{q:"10. 'சங்க இலக்கியம்' எந்த காலத்தைச் சார்ந்தது?", options:["சங்ககாலம்","நவீனகாலம்","மத்தியகாலம்","பிற்பகுதி"], answer:0},
+{q:"11. 'குறுந்தொகை' எத்தனை பாடல்கள் கொண்டுள்ளது?", options:["400","300","200","500"], answer:0},
+{q:"12. 'எட்டுத்தொகை' என்பதில் எத்தனை தொகுப்புகள் உள்ளன?", options:["8","10","5","12"], answer:0},
+{q:"13. 'உவமை' இலக்கியக் கருவி எதை செய்கிறது?", options:["ஒப்பிடுகிறது","விளக்குகிறது","அழகுபடுத்துகிறது","குறிக்கிறது"], answer:0},
+{q:"14. 'பெரியபுராணம்' என்பது எந்த வகை நூல்?", options:["புராணக் கதைகள்","கவிதை","நாடகம்","நாவல்"], answer:0},
+{q:"15. 'குறிஞ்சி' நிலம் எதை குறிக்கும்?", options:["மலைப்பகுதி","கடல்பகுதி","வயல்கள்","வனப்பகுதி"], answer:0},
+{q:"16. 'நெய்தல்' நிலம் எதை குறிக்கும்?", options:["கடல்/அலைப்பகுதி","மலை","வயல்","வானியல்"], answer:0},
+{q:"17. 'மருதம்' நிலம் எதை குறிக்கும்?", options:["வயலும் விவசாயமும்","காடு","மலை","கடல்"], answer:0},
+{q:"18. 'பாலை' நிலம் எதை குறிக்கும்?", options:["வனவாசம்/காடுகள்","மலை","வயல்","கடல்"], answer:0},
+{q:"19. 'ஔவையார்' எந்த காலத்தின் கவிஞர்?", options:["சங்ககாலம்","நவீனகாலம்","மத்தியகாலம்","பழையகாலம்"], answer:0},
+{q:"20. 'திருவள்ளுவர்' எந்த நூலுக்குப் பிரசித்தி பெற்றவர்?", options:["திருக்குறள்","சிலப்பதிகாரம்","கம்பராமாயணம்","பெரியபுராணம்"], answer:0},
+{q:"21. 'மாணிக்கவாசகர்' பாடல்கள் பொதுவாக என்னைப் பற்றி?", options:["ஆன்மீக உணர்வு","வரலாறு","பாடல்","நாடகம்"], answer:0},
+{q:"22. 'பாரதிதாசன்' எந்த மொழியில் மிகப் பெரிய பங்களிப்பு செய்தார்?", options:["தமிழ்","ஆங்கிலம்","ஹிந்தி","சமஸ்கிருதம்"], answer:0},
+{q:"23. 'அப்பர்' பாடல்கள் தொடர்புடையவை?", options:["திருப்பாவை","திருவாசகம்","திருக்குறள்","சங்கபாடல்"], answer:0},
+{q:"24. 'அக' இலக்கியம் எதை வலியுறுத்தும்?", options:["உள்ளார்ந்த உணர்வு","வெளிப்புற நிகழ்வு","வரலாறு","நாடகம்"], answer:0},
+{q:"25. 'புற' இலக்கியம் எதை வலியுறுத்தும்?", options:["வெளிப்புற நிகழ்வுகள்","காதல்","உள்ளுணர்ச்சி","கவிதை"], answer:0},
+{q:"26. 'பாடல்' எழுதும்போது முக்கிய அம்சம் எது?", options:["இசை மற்றும் வரிகளின் அமைப்பு","வரலாறு","நாடகம்","குறிகள்"], answer:0},
+{q:"27. 'நாடக' எழுதுவதற்கு முக்கிய கூறுகள் என்ன?", options:["பாத்திரங்கள், உரையாடல், காட்சி","கவிதை","பாடல்","வரலாறு"], answer:0},
+{q:"28. 'கவிதை' என்னைச் சுற்றியுள்ள உணர்வுகளை எப்படி காட்டும்?", options:["இசை மற்றும் மொழி பலனை கொண்டு","வரலாறு மூலம்","நாடகமாக","பாடலாக"], answer:0},
+{q:"29. 'பழமொழி' பயன்பாடு எதற்கு?", options:["நோக்கம் மற்றும் அறிவுரை கொடுக்க","பாடல் எழுத","நாடகம்","வரலாறு"], answer:0},
+{q:"30. 'அகராதி' பயன்படுத்துவது எதற்காக?", options:["சொற்களின் பொருள் அறிதல்","காதல் பாடல்கள்","நாடக உரைகள்","வரலாறு"], answer:0},
+{q:"31. 'இலக்கணம்' உட்பட எதைப் பயில்கிறோம்?", options:["மொழியின் விதிகள் மற்றும் அமைப்பு","பாடல்கள்","நாடகங்கள்","வரலாறு"], answer:0},
+{q:"32. 'வினை' என்ன கூறுகிறது?", options:["செயல்","பெயர்","இணைச்சொல்","வர்ணம்"], answer:0},
+{q:"33. 'பெயர்ச்சொல்' என்பது எதைக் குறிக்கிறது?", options:["பெயர்/நபர்/இடம்","செயல்","வர்ணம்","இணை"], answer:0},
+{q:"34. 'கவிஞர்' யார்?", options:["கவிதைகள் எழுதுபவர்","பாடகர்","நடிகர்","வரலேகர்"], answer:0},
+{q:"35. 'மொழி வளர்ச்சி' எப்போது ஏற்படும்?", options:["பாவனை அதிகரித்துப் புதிய சொற்கள் சேரும்போது","நாடகமாக இருந்தால்","பாடலாக இருப்பின்","கவிதையாக மட்டும்"], answer:0},
+{q:"36. 'பொருள் விளக்கம்' எழுதும்போது முதலில் செய்ய வேண்டியது?", options:["தலைப்பை புரிந்து கொண்டு சாராம்சம் எடுத்து எழுதுதல்","பாடல் எழுதுதல்","நாடகக் காட்சி","கவிதை"], answer:0},
+{q:"37. 'சுருக்கமான உரை' எழுதுவதன் பயன் என்ன?", options:["முக்கிய தகவலை விரைவில் கொடுக்க","நாடகங்கள்","பாடல்கள்","வரலாறு"], answer:0},
+{q:"38. 'நுண்கலை' என்றால் எது?", options:["இலக்கிய上的 நுட்பங்கள்","பாடல் வகை","நாடகம்","வரலாறு"], answer:0},
+{q:"39. 'நூல்விமர்சனம்' செய்யும்போது என்ன தேவை?", options:["தார்க்கீகமான விமர்சனம் மற்றும் ஆதாரங்கள்","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"40. 'பழமை மொழி' என்றால் எது?", options:["முன்னோர் பயன்படுத்திய மொழி வடிவம்","பாடல்கள்","நாடகம்","வரலாறு"], answer:0},
+{q:"41. 'அறிவியல் இலக்கியம்' பொதுவாக என்ன செய்கின்றது?", options:["அறிவியல் கருத்துக்களை விளக்குகிறது","கவிதை","நாடகம்","பாடல்"], answer:0},
+{q:"42. 'வர்ணனை' இலக்கியத்தில் என்ன செய்கிறது?", options:["ஒரு பொருளை விரிவாக விளக்குகிறது","பாடல்","நாடகம்","கவிதை"], answer:0},
+{q:"43. 'சிறுகதை' அம்சங்கள் என்ன?", options:["தொடக்கம், நடுவில், முடிவு","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"44. 'நாவல்' மற்றும் 'சிறுகதை' என்ன வித்தியாசம்?", options:["நாவல் நீளமாக இருக்கும்","சிறுகதை நீளமாக இருக்கும்","இவை ஒரேவை","நாடகமாக இருக்கும்"], answer:0},
+{q:"45. 'உவமை' எடுத்துக்காட்டு: 'அவன் சிங்கம் போல வீரன்' — இது எது?", options:["உவமை","புனைவு","வரலாறு","நாடகம்"], answer:0},
+{q:"46. 'பகுப்பு' எழுதும்போது ஆதாரங்கள் ஏன் அவசியம்?", options:["விமர்சனத்திற்கும் நம்பகத்திற்கும்","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"47. 'நாடு' என்ற சொல் இலக்கியத்தில் எதைக் குறிக்கும்?", options:["ஒரு இடம் அல்லது சமூக","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"48. 'பயிற்சி' வேலைகள் மொழி திறனுக்கு எப்படி உதவுகிறது?", options:["வாசிப்பு, எழுத்து, பேச்சு பயிற்சி மூலம்","நாடகம்","பாடல்","வரலாறு"], answer:0},
+{q:"49. 'ஆத்மா' என்ற சொல் இலக்கியத்தில் எதை குறிக்கும்?", options:["உள்ளார்ந்த சிந்தனைகள்","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"50. 'உரையாடல்' திறன் எதற்கு உதவும்?", options:["விவாதம் மற்றும் தகவல் பரிமாற்றம்","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"51. 'பண்புகள்' என்ற சொல் எதை குறிக்கும்?", options:["நல்ல நடத்தை மற்றும் ஒழுக்கம்","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"52. 'சமூகவியல் கட்டுரை' எழுதும்போது முக்கியம்?", options:["தரநிலைகள், ஆதாரங்கள் மற்றும் எடுத்துக்காட்சிகள்","பாடல்","நாடகம்","கவிதை"], answer:0},
+{q:"53. 'மொழிபயிற்சி' வகையில் பாடநூல்கள் ஏன் பயனாகும்?", options:["அமைப்பான பாடத்திட்டத்தால் பயிற்சி தருவதால்","கவிதை","நாடகம்","பாடல்"], answer:0},
+{q:"54. 'பதிப்பகம்' என்றால் என்ன?", options:["நூல்களை வெளியிடும் நிறுவனம்","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"55. 'ஆசிரியர்' என்பவர் யார்?", options:["நூல்கள் அல்லது பாடநூல்கள் எழுதுபவர்","நாடக நடிகர்","பாடகர்","வரலேகர்"], answer:0},
+{q:"56. 'கூட்டாண்மை' என்பது இலக்கியத்தில் எதற்கு பயன்படும்?", options:["குழு அல்லது சமூக நிகழ்வுகள் விவரிக்க","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"57. 'சமய இலக்கியம்' எதற்காக எழுதப்படுகிறது?", options:["மதக் கலாச்சாரம் மற்றும் நெறிமுறைகளை விவரிக்க","நாடகம்","பாடல்","வரலாறு"], answer:0},
+{q:"58. 'உரைத் திறன்' என்ன பயன் தரும்?", options:["தெளிவான தகவல்தெரிவு மற்றும் கற்பனை வெளிப்பாடு","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"59. 'கவிதை படிப்பு' எப்படி பயன்படுகிறது?", options:["உணர்வுகளை வெளிப்படுத்துதல் மற்றும் மொழி அறிவு மேம்படுத்துதல்","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"60. 'குறள்' படைப்பின் மூன்று பிரிவுகள் எவை?", options:["அறம், பொருள், இன்பம்","அறம் மட்டும்","பொருள் மட்டும்","இன்பம் மட்டும்"], answer:0},
+{q:"61. 'அறம்' என்ன கூறுகிறது?", options:["நெறிமுறை மற்றும் நல்லொழுக்கம்","பொருள்","இன்பம்","வரலாறு"], answer:0},
+{q:"62. 'பொருள்' பகுதி திருக்குறளில் எதை விவரிக்கிறது?", options:["அரசு, பொருளாதாரம் மற்றும் சமூகவியல்","அறம்","இன்பம்","பாடல்"], answer:0},
+{q:"63. 'இன்பம்' பகுதி எந்த விஷயத்தை கவனிக்கும்?", options:["குடும்பம் மற்றும் உறவுகள்","அறம்","பொருள்","வரலாறு"], answer:0},
+{q:"64. 'சங்க காலப் பாடல்கள்' எதைக் குறிப்பிடுகின்றன?", options:["சமூகம், இயற்கை, காதல் மற்றும் போர்","நவீன வாழ்வு","வரலாறு","நாடகம்"], answer:0},
+{q:"65. 'பண்பாட்டு இலக்கியம்' என்றால் எது?", options:["ஒரு சமூகத்தின் பண்பாட்டு வரலாறு மற்றும் மரபுகள்","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"66. 'விவரணம்' எழுதும்போது முதலில் என்ன செய்ய வேண்டும்?", options:["தகவல் சேகரித்து திட்டமிடுதல்","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"67. 'திறன் வளர்ப்பு' எதற்கு உதவும்?", options:["நடைமுறை மற்றும் தொழில்நுட்ப திறன்களை மேம்படுத்த","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"68. 'நூலின் சாராம்சம்' என்பது என்ன?", options:["முக்கிய கருத்துக்களின் சுருக்கம்","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"69. 'போலகாட' என்ற சொல் பத்ரம் எதை குறிக்கும்?", options:["(சாதாரண தேர்வு) — distractor","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"70. 'உண்மைத்தன்மை' இலக்கியத்தில் எதற்கு முக்கியம்?", options:["நேர்மையான விளக்கம் மற்றும் நம்பகத்தன்மை","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"71. 'குறிப்படை' எழுதும்போது எதை கவனிக்க வேண்டும்?", options:["விசாரணை, ஆதாரம் மற்றும் தெளிவு","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"72. 'வாசிப்பு பழக்கம்' எதை மேம்படுத்தும்?", options:["பொருள் புரிதலும் சொற்பொருள் அறிவும்","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"73. 'உரை' மற்றும் 'கவிதை' இடையே வேறுபாடு என்ன?", options:["உரை உண்மையான தகவலை, கவிதை உணர்வை வலியுறுத்தும்","இல்லை","பாடல்","நாடகம்"], answer:0},
+{q:"74. 'சமூகம்' பற்றிய கட்டுரையில் முதலில் என்ன இருக்க வேண்டும்?", options:["அறிமுகம் மற்றும் பிரச்னை விளக்கம்","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"75. 'புள்ளிவிவரம்' சமூகம்த் தேர்ச்சிக்கு ஏன் தேவையானது?", options:["உறுதிப்படுத்தப்பட்ட தரவுகளுக்காக","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"76. 'பின்வட்டார' மொழி என்றால் என்ன?", options:["ஒரு சமூகத்தில் பேசப்படும் மொழி வடிவம்","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"77. 'எழுத்து நடைமுறை' என்பது எது?", options:["எழுத்து எழுத்து விதிகள் மற்றும் நடைமுறை","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"78. 'பண்பாலயம்' என்றால் என்ன?", options:["நற்பண்புகள் மற்றும் ஒழுக்க கவனிப்பு","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"79. 'மொழி பயன்பாடு' எதைக் குறிக்கிறது?", options:["தொடர்பு மற்றும் தகவல்தொடர்பு முறை","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"80. 'கலை இலக்கியம்' என்றால் எது?", options:["கவிதை, நாடகங்கள் மற்றும் பாடல்கள் போன்ற கலை சார்ந்த எழுத்துக்கள்","வரலாறு","பாடல்","நாடகம்"], answer:0},
+{q:"81. 'உரையாட்டு' என்பது எதைக் குறிக்கிறது?", options:["தலைப்பு சார்ந்த விவாதம் அல்லது உரை","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"82. 'படைப்பாற்றல்' வளர்க்க எது முக்கியம்?", options:["தினசரி எழுதுதல் மற்றும் வாசிப்புபயிற்சி","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"83. 'விளக்கம்' எழுதும்போது உதாரணம் கொடுப்பது ஏன்?", options:["விளக்கத்தை தெளிவாக்க","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"84. 'பகுப்பு' மற்றும் 'கமெண்டரி' தற்சமயம் எவ்வாறு வித்தியாசம்?", options:["பகுப்பு சுருக்கம், கமெண்டரி விரிவான விளக்கம்","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"85. 'கற்கை' என்றால் எது?", options:["நிரந்தர பயிற்சி மற்றும் முயற்சி","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"86. 'பகிர்வு' எந்த அடிப்படையில் நடக்கும்?", options:["கட்டமைப்பு மற்றும் முறைப்படி","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"87. 'சொற்றொடர்' என்பது என்ன?", options:["வாக்கியங்கள் மற்றும் வார்த்தைகள் தொடர்","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"88. 'உண்மை' இலக்கியத்தில் மீண்டும் எதற்கு?", options:["தெளிவு மற்றும் நம்பகத்தன்மை","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"89. 'அறிவிப்பு' எழுதும்போது முடிவில் என்ன சேர்க்க வேண்டும்?", options:["சுருக்கமான முடிவு மற்றும் பரிந்துரைகள்","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"90. 'உரை வடிவம்' என்றால் எது?", options:["கட்டுரை, சிறுகதை, நூற்பிரிவு போன்றவை","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"91. 'மொழி பயிற்சி' மூலம் பெறும் பயன்?", options:["நுண்ணறிவு, தெளிவு மற்றும் பயன்பாடு திறன்","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"92. 'நுண்ணறிவு' மற்றும் 'அழகு' இலக்கியத்தில் எவ்வாறு பயன்படுத்தப்படும்?", options:["உரை அழகும் கருத்து நுண்ணறியும்","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"93. 'பண்பாட்டு உரை' என்றால் என்ன?", options:["ஒரு கலாச்சார சிறப்புகளை விவரிக்கும் உரை","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"94. 'அறிவியல் கட்டுரை' எழுதும்போது முக்கியம்?", options:["ஆதாரங்கள் மற்றும் விளக்கங்கள்","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"95. 'மொழி பயிற்சி திட்டம்' வடிவமைக்கும்போது எந்த அடிப்படையை நோக்கி செய்வது?", options:["திறன் அடிப்படையில் நிலையான கட்டமைப்பு","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"96. 'அறிவிப்பு' தேர்வில் தேர்ந்தெடுக்கப்படும்போது எது முக்கியம்?", options:["தெளிவு மற்றும் ஆதாரங்களின் ஆதாரம்","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"97. 'மொழி பயிற்சி' பொருட்களாக என்ன இருக்க வேண்டும்?", options:["அகராதி, பாடநூல்கள், பயிற்சி புத்தகங்கள்","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"98. 'மொழித் திறன்' தேர்வு எதைக் அளக்கும்?", options:["வாசிப்பு, எழுத்து, பேச்சு திறன்","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"99. 'பயிற்சி மதிப்பு' என்றால் என்ன?", options:["திறன் மற்றும் அர்த்தம் கொண்ட பயிற்சி","பாடல்","நாடகம்","வரலாறு"], answer:0},
+{q:"100. 'இலக்கிய நோக்கம்' பொதுவாக எது?", options:["மனதைத் தொட்டு அறிவு மற்றும் ஒழுக்கத்தை வளர்த்தல்","பாடல்","நாடகம்","வரலாறு"], answer:0}
+];
+
+// State
+let current = 0;
+const total = quizData.length;
+let userAnswers = new Array(total).fill(null);
+let remaining = 60 * 60; // 60 minutes in seconds
+let timerInterval = null;
+
+// Utilities
+function formatTime(s){ if(s < 0) s = 0; const m = Math.floor(s/60).toString().padStart(2,'0'); const sec = (s%60).toString().padStart(2,'0'); return `${m}:${sec}`; }
+
+// Render
+function renderQuestion(){
+  const container = document.getElementById('quiz');
+  const item = quizData[current];
+  const optsHtml = item.options.map((opt, idx) => {
+    const checked = userAnswers[current] === idx ? 'checked' : '';
+    return `<label class="opt" id="q${current}_o${idx}"><input type="radio" name="opt" value="${idx}" ${checked} onchange="selectOption(${idx})"> <strong>${String.fromCharCode(65+idx)}.</strong> ${opt}</label>`;
+  }).join('');
+  container.innerHTML = `
+    <div class="question">Q${current+1}. ${item.q}</div>
+    <div class="options">${optsHtml}</div>
+    <div class="small" style="margin-top:8px;">Question ${current+1} / ${total}</div>
+  `;
+  updateProgress();
+  document.getElementById('timer').innerText = formatTime(remaining);
+}
+
+function selectOption(idx){
+  userAnswers[current] = idx;
+  saveProgress();
+  updateProgress();
+}
+
+function nextQuestion(){ if(current < total-1){ current++; renderQuestion(); } else alert('Last question'); }
+function prevQuestion(){ if(current > 0){ current--; renderQuestion(); } else alert('First question'); }
+function goFirst(){ current = 0; renderQuestion(); }
+function goLast(){ current = total-1; renderQuestion(); }
+
+function updateProgress(){
+  const answered = userAnswers.filter(x => x !== null).length;
+  document.getElementById('progress').innerText = `Attempted: ${answered}  |  Remaining: ${total - answered}`;
+}
+
+// Timer
+function startTimer(){
+  document.getElementById('timer').innerText = formatTime(remaining);
+  timerInterval = setInterval(()=>{
+    remaining--;
+    document.getElementById('timer').innerText = formatTime(remaining);
+    if(remaining <= 0){ clearInterval(timerInterval); alert('Time up — auto-submitting'); submitQuiz(false); }
+  },1000);
+}
+
+// Save/Load
+const STORAGE_KEY = 'tamil9_quiz_full_v1';
+function saveProgress(){ try{ const p = {answers:userAnswers, remaining, current, ts:new Date().toISOString()}; localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); }catch(e){} }
+function loadProgress(){ try{ const raw = localStorage.getItem(STORAGE_KEY); if(!raw) return; const data = JSON.parse(raw); if(Array.isArray(data.answers) && data.answers.length === total){ userAnswers = data.answers; if(typeof data.remaining === 'number') remaining = data.remaining; if(typeof data.current === 'number') current = data.current; } }catch(e){} }
+
+// Submit and show results
+function submitQuiz(confirmBefore=true){
+  if(timerInterval){ clearInterval(timerInterval); timerInterval = null; }
+  if(confirmBefore){
+    if(!confirm('Are you sure to submit? You will not be able to change answers.')){ if(!timerInterval && remaining>0) startTimer(); return; }
+  }
+  let score = 0;
+  for(let i=0;i<total;i++){
+    if(userAnswers[i] === quizData[i].answer) score++;
+  }
+  // highlight all
+  for(let i=0;i<total;i++){
+    const correct = quizData[i].answer;
+    // if question currently rendered, will show; else we still mark DOM if present
+    for(let j=0;j<quizData[i].options.length;j++){
+      const el = document.getElementById('q'+i+'_o'+j);
+      if(!el) continue;
+      el.classList.remove('correct'); el.classList.remove('wrong');
+      if(j === correct) el.classList.add('correct');
+      if(userAnswers[i] === j && j !== correct) el.classList.add('wrong');
+    }
+  }
+
+  const pct = (score/total*100).toFixed(2);
+  const timeTaken = formatTime(60*60 - remaining);
+  const resultDiv = document.getElementById('result');
+  resultDiv.style.display = 'block';
+  resultDiv.innerHTML = `<h3>Result</h3><p><strong>Score:</strong> ${score} / ${total} &nbsp; (<strong>${pct}%</strong>)</p>
+    <p><strong>Time taken:</strong> ${timeTaken}</p>
+    <p class="small">Correct: ${score} &nbsp; | &nbsp; Wrong/Unattempted: ${total - score}</p>
+    <div style="margin-top:8px"><button class="btn btn-success" onclick="printScore()">Printable Scorecard 🖨</button></div>`;
+
+  // hide quiz area to show all answers optionally: we'll render first question with highlights
+  renderQuestion();
+  saveProgress();
+}
+
+function printScore(){
+  window.print();
+}
+
+// Keyboard
+window.addEventListener('keydown', (e)=>{
+  if(e.key === 'ArrowRight') nextQuestion();
+  if(e.key === 'ArrowLeft') prevQuestion();
+  if(e.ctrlKey && e.key === 'Enter') submitQuiz();
+});
+
+// Init
+(function init(){
+  loadProgress();
+  renderQuestion();
+  updateProgress();
+  startTimer();
+  setInterval(saveProgress, 10000);
+  // wire buttons
+  document.getElementById('nextBtn').addEventListener('click', nextQuestion);
+  document.getElementById('prevBtn').addEventListener('click', prevQuestion);
+  document.getElementById('firstBtn').addEventListener('click', goFirst);
+  document.getElementById('lastBtn').addEventListener('click', goLast);
+  document.getElementById('submitBtn').addEventListener('click', ()=>submitQuiz(true));
+})();
+</script>
+</body>
+</html>
